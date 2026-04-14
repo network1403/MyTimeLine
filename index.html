@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة نجيب الزمنية</title>
+    <style>
+        :root {
+            --bg: #030712;
+            --card-bg: #111827;
+            --accent-gold: #fbbf24;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            --text-light: #f3f4f6;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; 
+            background-color: var(--bg);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            height: 12%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 {
+            color: var(--text-light);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        /* تنسيق زر التحويل */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 5px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .toggle-btn {
+            padding: 5px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            color: var(--text-light);
+            border: none;
+            background: transparent;
+        }
+
+        .toggle-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+
+        .dashboard {
+            height: 88%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            padding: 10px 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .icon { font-size: 1.4rem; }
+        .card-title { font-weight: 600; font-size: 1.1rem; }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            width: 90%;
+            margin-bottom: 10px;
+        }
+
+        .unit {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 6px 2px;
+            text-align: center;
+        }
+
+        .num { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+        .lab { font-size: 0.65rem; color: #9ca3af; }
+
+        .fixed-date {
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-top: 5px;
+            color: #d1d5db;
+            border: 1px dashed rgba(255,255,255,0.1);
+        }
+
+        .age { color: var(--accent-gold); border-bottom: 3px solid var(--accent-gold); }
+        .service { color: var(--accent-purple); border-bottom: 3px solid var(--accent-purple); }
+        .early { color: var(--accent-green); border-bottom: 3px solid var(--accent-green); }
+        .legal { color: var(--accent-blue); border-bottom: 3px solid var(--accent-blue); }
+
+        @media (max-width: 600px) {
+            .num { font-size: 1rem; }
+            .card-title { font-size: 0.9rem; }
+            header h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="main-title">لوحة المتابعة الزمنية</h1>
+    <div class="toggle-container">
+        <button class="toggle-btn active" id="btn-hijri" onclick="setCalendar('hijri')">هجري</button>
+        <button class="toggle-btn" id="btn-gregorian" onclick="setCalendar('gregorian')">ميلادي</button>
+    </div>
+</header>
+
+<div class="dashboard">
+    <div class="card age">
+        <div class="title-group"><span class="icon">🎂</span><div class="card-title">العمر الحالي</div></div>
+        <div id="age-timer" class="timer-grid"></div>
+        <div class="fixed-date" id="date-birth">1403/12/04 هـ</div>
+    </div>
+
+    <div class="card service">
+        <div class="title-group"><span class="icon">💼</span><div class="card-title">إجمالي الخدمة</div></div>
+        <div id="service-timer" class="timer-grid"></div>
+        <div class="fixed-date" id="date-service">1430/10/14 هـ</div>
+    </div>
+
+    <div class="card early">
+        <div class="title-group"><span class="icon">⌛</span><div class="card-title">التقاعد المبكر (54)</div></div>
+        <div id="early-timer" class="timer-grid"></div>
+        <div class="fixed-date" id="date-early">1457/12/04 هـ</div>
+    </div>
+
+    <div class="card legal">
+        <div class="title-group"><span class="icon">🏁</span><div class="card-title">تقاعد السن (61)</div></div>
+        <div id="legal-timer" class="timer-grid"></div>
+        <div class="fixed-date" id="date-legal">1464/12/04 هـ</div>
+    </div>
+</div>
+
+<script>
+    let currentMode = 'hijri';
+
+    // التواريخ الأساسية
+    const bDate = new Date('1983-09-11T00:00:00Z'); 
+    const w1Start = new Date('2009-10-03T00:00:00Z'); 
+    const w1End = new Date('2014-10-18T00:00:00Z'); 
+    const w2Start = new Date('2014-11-06T00:00:00Z');
+
+    const hijriYearInMS = 354.367 * 24 * 60 * 60 * 1000;
+    const gregYearInMS = 365.25 * 24 * 60 * 60 * 1000;
+
+    function setCalendar(mode) {
+        currentMode = mode;
+        document.getElementById('btn-hijri').classList.toggle('active', mode === 'hijri');
+        document.getElementById('btn-gregorian').classList.toggle('active', mode === 'gregorian');
+        
+        const titleSuffix = mode === 'hijri' ? '(هجري)' : '(ميلادي)';
+        document.getElementById('main-title').innerText = "لوحة المتابعة الزمنية " + titleSuffix;
+
+        if (mode === 'hijri') {
+            document.getElementById('date-birth').innerText = "1403/12/04 هـ";
+            document.getElementById('date-service').innerText = "1430/10/14 هـ";
+            document.getElementById('date-early').innerText = "1457/12/04 هـ";
+            document.getElementById('date-legal').innerText = "1464/12/04 هـ";
+        } else {
+            document.getElementById('date-birth').innerText = "1983/09/11 م";
+            document.getElementById('date-service').innerText = "2009/10/03 م";
+            document.getElementById('date-early').innerText = "2037/09/11 م";
+            document.getElementById('date-legal').innerText = "2044/09/11 م";
+        }
+        update();
+    }
+
+    function update() {
+        const now = new Date();
+        const yearMS = currentMode === 'hijri' ? hijriYearInMS : gregYearInMS;
+        const monthDays = currentMode === 'hijri' ? 29.53 : 30.44;
+
+        // التقاعد
+        const eDate = new Date(bDate.getTime() + (54 * yearMS));
+        const lDate = new Date(bDate.getTime() + (61 * yearMS));
+
+        render(now, bDate, "age-timer", true, yearMS, monthDays);
+        render(eDate, now, "early-timer", false, yearMS, monthDays);
+        render(lDate, now, "legal-timer", false, yearMS, monthDays);
+        
+        const totalServiceMS = (w1End - w1Start) + (now - w2Start);
+        const dummyDate = new Date(now.getTime() - totalServiceMS);
+        render(now, dummyDate, "service-timer", true, yearMS, monthDays);
+    }
+
+    function render(d1, d2, id, plus, yMS, moDays) {
+        let diff = d1 - d2;
+        if (diff < 0 && !plus) {
+            document.getElementById(id).innerHTML = "<div style='grid-column:span 3; font-size:0.9rem'>تم الهدف</div>";
+            return;
+        }
+
+        const abs = Math.abs(diff);
+        const s = Math.floor((abs / 1000) % 60);
+        const m = Math.floor((abs / (1000 * 60)) % 60);
+        const h = Math.floor((abs / (1000 * 60 * 60)) % 24);
+        
+        let daysTotal = Math.floor(abs / (1000 * 60 * 60 * 24));
+        const y = Math.floor(abs / yMS);
+        daysTotal -= Math.floor(y * (yMS / (1000 * 60 * 60 * 24)));
+        const mo = Math.floor(daysTotal / moDays);
+        const d = Math.floor(daysTotal % moDays);
+
+        document.getElementById(id).innerHTML = `
+            <div class="unit"><span class="num">${y}</span><span class="lab">سنة</span></div>
+            <div class="unit"><span class="num">${mo}</span><span class="lab">شهر</span></div>
+            <div class="unit"><span class="num">${d}</span><span class="lab">يوم</span></div>
+            <div class="unit"><span class="num">${h}</span><span class="lab">ساعة</span></div>
+            <div class="unit"><span class="num">${m}</span><span class="lab">دقيقة</span></div>
+            <div class="unit"><span class="num">${s}</span><span class="lab">ثانية</span></div>
+        `;
+    }
+
+    setInterval(update, 1000);
+    update();
+</script>
+</body>
+</html>
